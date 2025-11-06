@@ -1,58 +1,51 @@
-# 🚀 Welcome to Z.ai Code Scaffold
+# 🏥 Medi Care - Medical Blog Platform
 
-A modern, production-ready web application scaffold powered by cutting-edge technologies, designed to accelerate your development with [Z.ai](https://chat.z.ai)'s AI-powered coding assistance.
+A comprehensive medical blog platform featuring disease treatments, health tips, and expert medical advice. Built with modern web technologies to provide reliable medical information to the community.
 
-## ✨ Technology Stack
+## 🌟 Features
 
-This scaffold provides a robust foundation built with:
+### 👥 User Features
+- **📖 Read Medical Articles** - Browse comprehensive medical content written by qualified professionals
+- **🔍 Smart Search** - Find specific medical topics with intelligent search suggestions
+- **💬 Interactive Comments** - Engage with content through comments and discussions
+- **❤️ Like Posts** - Show appreciation for helpful medical content
+- **📊 Real-time Analytics** - View counts, likes, and engagement metrics
+- **📱 Responsive Design** - Optimized for all devices with mobile-first approach
 
-### 🎯 Core Framework
-- **⚡ Next.js 15** - The React framework for production with App Router
-- **📘 TypeScript 5** - Type-safe JavaScript for better developer experience
-- **🎨 Tailwind CSS 4** - Utility-first CSS framework for rapid UI development
+### 🛡️ Admin Features
+- **🔐 Secure Admin Login** - Password-protected admin panel (Password: Ra095213@#)
+- **✍️ Content Management** - Create, edit, and delete medical blog posts
+- **📈 Analytics Dashboard** - Monitor visitor statistics, post performance, and search trends
+- **🏷️ Category Management** - Organize content by medical specialties
+- **👨‍⚕️ Doctor Profiles** - Attribute content to qualified medical professionals
 
-### 🧩 UI Components & Styling
-- **🧩 shadcn/ui** - High-quality, accessible components built on Radix UI
-- **🎯 Lucide React** - Beautiful & consistent icon library
-- **🌈 Framer Motion** - Production-ready motion library for React
-- **🎨 Next Themes** - Perfect dark mode in 2 lines of code
+### 🎨 Design & UX
+- **🌙 Dark/Light Mode** - Toggle between themes for comfortable reading
+- **🌍 Multi-language Support** - English and Bangla language options
+- **📱 Mobile-First Design** - Perfect alignment and functionality on mobile devices
+- **🎯 Modern UI** - Built with shadcn/ui components for a professional look
 
-### 📋 Forms & Validation
-- **🎣 React Hook Form** - Performant forms with easy validation
-- **✅ Zod** - TypeScript-first schema validation
+## 🏗️ Technology Stack
 
-### 🔄 State Management & Data Fetching
-- **🐻 Zustand** - Simple, scalable state management
-- **🔄 TanStack Query** - Powerful data synchronization for React
-- **🌐 Axios** - Promise-based HTTP client
+### Core Framework
+- **⚡ Next.js 15** - React framework with App Router
+- **📘 TypeScript 5** - Type-safe development
+- **🎨 Tailwind CSS 4** - Modern utility-first CSS framework
 
-### 🗄️ Database & Backend
-- **🗄️ Prisma** - Next-generation Node.js and TypeScript ORM
-- **🔐 NextAuth.js** - Complete open-source authentication solution
+### UI Components
+- **🧩 shadcn/ui** - High-quality, accessible components
+- **🎯 Lucide React** - Beautiful icon library
+- **🌈 Responsive Design** - Mobile-first design principles
 
-### 🎨 Advanced UI Features
-- **📊 TanStack Table** - Headless UI for building tables and datagrids
-- **🖱️ DND Kit** - Modern drag and drop toolkit for React
-- **📊 Recharts** - Redefined chart library built with React and D3
-- **🖼️ Sharp** - High performance image processing
+### Database & Backend
+- **🗄️ Prisma ORM** - Type-safe database operations
+- **🔐 bcryptjs** - Secure password hashing
+- **📊 SQLite** - Lightweight database solution
 
-### 🌍 Internationalization & Utilities
-- **🌍 Next Intl** - Internationalization library for Next.js
-- **📅 Date-fns** - Modern JavaScript date utility library
-- **🪝 ReactUse** - Collection of essential React hooks for modern development
-
-## 🎯 Why This Scaffold?
-
-- **🏎️ Fast Development** - Pre-configured tooling and best practices
-- **🎨 Beautiful UI** - Complete shadcn/ui component library with advanced interactions
-- **🔒 Type Safety** - Full TypeScript configuration with Zod validation
-- **📱 Responsive** - Mobile-first design principles with smooth animations
-- **🗄️ Database Ready** - Prisma ORM configured for rapid backend development
-- **🔐 Auth Included** - NextAuth.js for secure authentication flows
-- **📊 Data Visualization** - Charts, tables, and drag-and-drop functionality
-- **🌍 i18n Ready** - Multi-language support with Next Intl
-- **🚀 Production Ready** - Optimized build and deployment settings
-- **🤖 AI-Friendly** - Structured codebase perfect for AI assistance
+### Authentication & Security
+- **🔒 HTTP-Only Cookies** - Secure session management
+- **🛡️ CSRF Protection** - Cross-site request forgery prevention
+- **🚫 Rate Limiting** - Protection against brute force attacks
 
 ## 🚀 Quick Start
 
@@ -60,9 +53,123 @@ This scaffold provides a robust foundation built with:
 # Install dependencies
 npm install
 
+# Set up database
+npm run db:push
+
+# Initialize admin user
+npx tsx init-admin.ts
+
+# Seed sample data (optional)
+npx tsx seed-database.ts
+
 # Start development server
 npm run dev
+```
 
+Open [http://localhost:3000](http://localhost:3000) to view the application.
+
+## 🔑 Admin Access
+
+- **URL**: `/admin/login`
+- **Password**: `Ra095213@#`
+- **Features**: Create posts, manage content, view analytics
+
+## 📁 Project Structure
+
+```
+src/
+├── app/                    # Next.js App Router pages
+│   ├── admin/             # Admin dashboard and login
+│   ├── posts/             # Post listings and detail pages
+│   ├── contact/           # Contact page with Telegram link
+│   └── api/               # API routes
+├── components/            # Reusable React components
+│   ├── layout/           # Header, Footer components
+│   └── ui/               # shadcn/ui components
+├── lib/                  # Utility functions and database
+└── hooks/                # Custom React hooks
+```
+
+## 🏥 Medical Categories
+
+The platform covers various medical specialties:
+
+- **🩺 General Health** - General wellness and preventive care
+- **❤️ Cardiology** - Heart and cardiovascular health
+- **🧠 Neurology** - Brain and nervous system disorders
+- **👶 Pediatrics** - Child health and development
+- **👨 Men's Health** - Male-specific health issues
+- **👩 Women's Health** - Female-specific health issues
+- **🧠 Mental Health** - Psychological well-being
+- **🥗 Nutrition** - Diet and nutritional advice
+
+## 🔧 Configuration
+
+### Database Setup
+1. Ensure `DATABASE_URL` is configured in `.env`
+2. Run `npm run db:push` to create tables
+3. Run `npx tsx init-admin.ts` to create admin user
+
+### Environment Variables
+```env
+DATABASE_URL="file:./dev.db"
+NODE_ENV="development"
+```
+
+## 📊 Analytics Features
+
+The admin dashboard provides comprehensive analytics:
+
+- **📈 Visitor Statistics** - Daily, weekly, monthly visitor counts
+- **📝 Post Performance** - Views, likes, comments per post
+- **🔍 Search Trends** - Most searched medical topics
+- **📂 Category Analytics** - Performance by medical category
+- **📅 Daily Breakdown** - Day-by-day engagement metrics
+
+## 🌍 Contact Information
+
+- **📍 Location**: Kolkata, West Bengal, India
+- **💬 Telegram**: [@drmaksudaruhi](https://t.me/drmaksudaruhi)
+- **📧 Contact**: Through Telegram for fastest response
+
+## 🔒 Security Features
+
+- **🛡️ Secure Authentication** - Password-based admin login with hashing
+- **🍪 HTTP-Only Cookies** - Secure session management
+- **🚫 Input Validation** - Protection against XSS and injection attacks
+- **📊 Analytics Tracking** - Visitor monitoring without compromising privacy
+
+## 📱 Mobile Optimization
+
+The application is fully optimized for mobile devices:
+
+- **📱 Responsive Layout** - Adapts to all screen sizes
+- **🎯 Touch-Friendly** - Optimized touch targets (44px minimum)
+- **🌐 Middle Alignment** - Content centered on mobile views
+- **⚡ Fast Loading** - Optimized for mobile performance
+
+## 🌐 Multi-language Support
+
+The platform supports multiple languages:
+
+- **🇺🇸 English** - Default language
+- **🇧🇩 Bangla** - Regional language support
+- **🔄 Easy Switching** - Toggle between languages instantly
+
+## 📝 Content Guidelines
+
+All medical content follows these principles:
+
+- **✅ Professional Authorship** - Written by qualified medical professionals
+- **🔬 Evidence-Based** - Based on current medical research
+- **📚 Educational Purpose** - For informational purposes only
+- **⚠️ Medical Disclaimer** - Always consult healthcare providers
+
+## 🚀 Deployment
+
+The application is ready for production deployment:
+
+```bash
 # Build for production
 npm run build
 
@@ -70,72 +177,19 @@ npm run build
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see your application running.
+## 📄 License
 
-## 🤖 Powered by Z.ai
+This project is for educational and demonstration purposes. Medical content should not be used as a substitute for professional medical advice.
 
-This scaffold is optimized for use with [Z.ai](https://chat.z.ai) - your AI assistant for:
+## 🤝 Contributing
 
-- **💻 Code Generation** - Generate components, pages, and features instantly
-- **🎨 UI Development** - Create beautiful interfaces with AI assistance  
-- **🔧 Bug Fixing** - Identify and resolve issues with intelligent suggestions
-- **📝 Documentation** - Auto-generate comprehensive documentation
-- **🚀 Optimization** - Performance improvements and best practices
+Contributions are welcome! Please ensure:
 
-Ready to build something amazing? Start chatting with Z.ai at [chat.z.ai](https://chat.z.ai) and experience the future of AI-powered development!
-
-## 📁 Project Structure
-
-```
-src/
-├── app/                 # Next.js App Router pages
-├── components/          # Reusable React components
-│   └── ui/             # shadcn/ui components
-├── hooks/              # Custom React hooks
-└── lib/                # Utility functions and configurations
-```
-
-## 🎨 Available Features & Components
-
-This scaffold includes a comprehensive set of modern web development tools:
-
-### 🧩 UI Components (shadcn/ui)
-- **Layout**: Card, Separator, Aspect Ratio, Resizable Panels
-- **Forms**: Input, Textarea, Select, Checkbox, Radio Group, Switch
-- **Feedback**: Alert, Toast (Sonner), Progress, Skeleton
-- **Navigation**: Breadcrumb, Menubar, Navigation Menu, Pagination
-- **Overlay**: Dialog, Sheet, Popover, Tooltip, Hover Card
-- **Data Display**: Badge, Avatar, Calendar
-
-### 📊 Advanced Data Features
-- **Tables**: Powerful data tables with sorting, filtering, pagination (TanStack Table)
-- **Charts**: Beautiful visualizations with Recharts
-- **Forms**: Type-safe forms with React Hook Form + Zod validation
-
-### 🎨 Interactive Features
-- **Animations**: Smooth micro-interactions with Framer Motion
-- **Drag & Drop**: Modern drag-and-drop functionality with DND Kit
-- **Theme Switching**: Built-in dark/light mode support
-
-### 🔐 Backend Integration
-- **Authentication**: Ready-to-use auth flows with NextAuth.js
-- **Database**: Type-safe database operations with Prisma
-- **API Client**: HTTP requests with Axios + TanStack Query
-- **State Management**: Simple and scalable with Zustand
-
-### 🌍 Production Features
-- **Internationalization**: Multi-language support with Next Intl
-- **Image Optimization**: Automatic image processing with Sharp
-- **Type Safety**: End-to-end TypeScript with Zod validation
-- **Essential Hooks**: 100+ useful React hooks with ReactUse for common patterns
-
-## 🤝 Get Started with Z.ai
-
-1. **Clone this scaffold** to jumpstart your project
-2. **Visit [chat.z.ai](https://chat.z.ai)** to access your AI coding assistant
-3. **Start building** with intelligent code generation and assistance
-4. **Deploy with confidence** using the production-ready setup
+- Medical content is accurate and evidence-based
+- Code follows TypeScript best practices
+- UI/UX maintains accessibility standards
+- All content includes appropriate disclaimers
 
 ---
 
-Built with ❤️ for the developer community. Supercharged by [Z.ai](https://chat.z.ai) 🚀
+Built with ❤️ for better health information access. Providing reliable medical content to the community.

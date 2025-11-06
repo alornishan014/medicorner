@@ -13,20 +13,53 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
+model Post {
+  id          String   @id @default(cuid())
+  title       String
+  content     String
+  doctorName  String
+  tags        String   // JSON string of tags
+  category    String
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  views       Int      @default(0)
+  likes       Int      @default(0)
+  comments    Comment[]
+  analytics   Analytics[]
+}
+
+model Comment {
   id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
+  postId    String
+  name      String
+  content   String
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+model Analytics {
+  id            String   @id @default(cuid())
+  postId        String?
+  type          String   // 'view', 'like', 'search', 'visit'
+  data          String?  // JSON string for additional data
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime @default(now())
+  post          Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  password  String   @default("Ra095213@#")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
-model Post {
+model SearchTrend {
   id        String   @id @default(cuid())
-  title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
+  query     String
+  count     Int      @default(1)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
