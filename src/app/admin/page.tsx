@@ -39,6 +39,7 @@ interface Post {
   _count: {
     comments: number;
   };
+  comments: any[];
 }
 
 export default function AdminDashboard() {
@@ -95,7 +96,18 @@ export default function AdminDashboard() {
       const response = await fetch('/api/posts?limit=100');
       const data = await response.json();
       if (response.ok) {
-        setPosts(data.posts);
+        // Fetch comments for each post
+        const postsWithComments = await Promise.all(
+          data.posts.map(async (post: any) => {
+            const commentsResponse = await fetch(`/api/posts/${post.id}/comments`);
+            const commentsData = await commentsResponse.json();
+            return {
+              ...post,
+              comments: commentsData.comments || []
+            };
+          })
+        );
+        setPosts(postsWithComments);
       }
     } catch (error) {
       console.error('Error fetching posts:', error);
@@ -268,6 +280,10 @@ export default function AdminDashboard() {
           <TabsTrigger value="manage">
             <FileText className="h-4 w-4 mr-2" />
             Manage Posts
+          </TabsTrigger>
+          <TabsTrigger value="comments">
+            <MessageCircle className="h-4 w-4 mr-2" />
+            Comments
           </TabsTrigger>
         </TabsList>
 
@@ -461,6 +477,65 @@ export default function AdminDashboard() {
                   </Button>
                 </div>
               )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Comments Management */}
+        <TabsContent value="comments">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MessageCircle className="h-5 w-5" />
+                Comments Management
+              </CardTitle>
+              <CardDescription>
+                View and manage all comments on your posts
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {posts.map((post) => (
+                  <div key={post.id} className="border rounded-lg p-4">
+                    <div className="flex justify-between items-start mb-3">
+                      <div>
+                        <h4 className="font-semibold">{post.title}</h4>
+                        <p className="text-sm text-muted-foreground">
+                          Dr. {post.doctorName} • {post._count.comments} comments
+                        </p>
+                      </div>
+                      <div className="flex items-center space-x-4 text-sm">
+                        <span className="flex items-center">
+                          <Eye className="h-4 w-4 mr-1" />
+                          {post.views}
+                        </span>
+                        <span className="flex items-center">
+                          <Heart className="h-4 w-4 mr-1" />
+                          {post.likes}
+                        </span>
+                      </div>
+                    </div>
+                    
+                    {post.comments.length > 0 ? (
+                      <div className="space-y-2">
+                        {post.comments.map((comment) => (
+                          <div key={comment.id} className="bg-muted/50 rounded p-3">
+                            <div className="flex justify-between items-start mb-1">
+                              <h5 className="font-medium text-sm">{comment.name}</h5>
+                              <span className="text-xs text-muted-foreground">
+                                {formatDate(comment.createdAt)}
+                              </span>
+                            </div>
+                            <p className="text-sm text-muted-foreground">{comment.content}</p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">No comments yet.</p>
+                    )}
+                  </div>
+                ))}
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
