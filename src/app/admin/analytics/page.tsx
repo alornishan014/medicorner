@@ -21,17 +21,59 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
+interface PostAnalytics {
+  id: string;
+  title: string;
+  views: number;
+  likes: number;
+  _count: {
+    comments: number;
+  };
+}
+
+interface SearchTrend {
+  id: string;
+  query: string;
+  count: number;
+}
+
+interface DailyStats {
+  date: string;
+  visits: number;
+  views: number;
+  likes: number;
+}
+
+interface CategoryStats {
+  category: string;
+  _count: {
+    posts: number;
+  };
+  _sum: {
+    views: number | null;
+    likes: number | null;
+  };
+}
+
 interface Analytics {
   period: string;
   visitors: number;
-  postAnalytics: any[];
-  searchTrends: any[];
-  dailyStats: any[];
-  categoryStats: any[];
+  postAnalytics: PostAnalytics[];
+  searchTrends: SearchTrend[];
+  dailyStats: DailyStats[];
+  categoryStats: CategoryStats[];
   totalPosts: number;
   totalComments: number;
-  totalViews: any;
-  totalLikes: any;
+  totalViews: {
+    _sum: {
+      views: number | null;
+    };
+  };
+  totalLikes: {
+    _sum: {
+      likes: number | null;
+    };
+  };
 }
 
 export default function AdminAnalytics() {
@@ -71,9 +113,10 @@ export default function AdminAnalytics() {
       if (response.ok) {
         setAnalytics(data);
       } else {
+        console.error('Analytics API error:', data);
         toast({
           title: "Error",
-          description: "Failed to fetch analytics",
+          description: data.error || "Failed to fetch analytics",
           variant: "destructive",
         });
       }
@@ -81,7 +124,7 @@ export default function AdminAnalytics() {
       console.error('Error fetching analytics:', error);
       toast({
         title: "Error",
-        description: "Failed to fetch analytics",
+        description: "Failed to fetch analytics. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -129,6 +172,10 @@ export default function AdminAnalytics() {
             </SelectContent>
           </Select>
           
+          <Button variant="outline" size="sm" onClick={fetchAnalytics}>
+            Refresh
+          </Button>
+          
           <Link href="/">
             <Button variant="outline">
               <Eye className="h-4 w-4 mr-2" />
@@ -139,7 +186,10 @@ export default function AdminAnalytics() {
       </div>
 
       {loading ? (
-        <div className="text-center py-12">Loading analytics...</div>
+        <div className="text-center py-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading analytics data...</p>
+        </div>
       ) : analytics ? (
         <div className="space-y-6">
           {/* Overview Cards */}
@@ -219,35 +269,41 @@ export default function AdminAnalytics() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {analytics.postAnalytics.map((post, index) => (
-                      <div key={post.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-3">
-                            <div className="flex-shrink-0 w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-bold">
-                              {index + 1}
+                    {analytics.postAnalytics.length > 0 ? (
+                      analytics.postAnalytics.map((post, index) => (
+                        <div key={post.id} className="flex items-center justify-between p-4 border rounded-lg">
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-3">
+                              <div className="flex-shrink-0 w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-bold">
+                                {index + 1}
+                              </div>
+                              <div>
+                                <h4 className="font-medium line-clamp-1">{post.title}</h4>
+                                <p className="text-sm text-muted-foreground">Dr. {post.doctorName}</p>
+                              </div>
                             </div>
-                            <div>
-                              <h4 className="font-medium line-clamp-1">{post.title}</h4>
-                              <p className="text-sm text-muted-foreground">Dr. {post.doctorName}</p>
+                          </div>
+                          <div className="flex items-center space-x-6 text-sm">
+                            <div className="flex items-center space-x-1">
+                              <Eye className="h-4 w-4" />
+                              <span>{post.views}</span>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <Heart className="h-4 w-4" />
+                              <span>{post.likes}</span>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <MessageCircle className="h-4 w-4" />
+                              <span>{post._count.comments}</span>
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center space-x-6 text-sm">
-                          <div className="flex items-center space-x-1">
-                            <Eye className="h-4 w-4" />
-                            <span>{post.views}</span>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <Heart className="h-4 w-4" />
-                            <span>{post.likes}</span>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <MessageCircle className="h-4 w-4" />
-                            <span>{post._count.comments}</span>
-                          </div>
-                        </div>
+                      ))
+                    ) : (
+                      <div className="text-center py-8">
+                        <p className="text-muted-foreground">No post data available yet.</p>
                       </div>
-                    ))}
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -267,25 +323,31 @@ export default function AdminAnalytics() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {analytics.searchTrends.map((trend, index) => (
-                      <div key={trend.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div className="flex items-center space-x-3">
-                          <div className="flex-shrink-0 w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-bold">
-                            {index + 1}
+                    {analytics.searchTrends.length > 0 ? (
+                      analytics.searchTrends.map((trend, index) => (
+                        <div key={trend.id} className="flex items-center justify-between p-4 border rounded-lg">
+                          <div className="flex items-center space-x-3">
+                            <div className="flex-shrink-0 w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-bold">
+                              {index + 1}
+                            </div>
+                            <div>
+                              <h4 className="font-medium">{trend.query}</h4>
+                              <p className="text-sm text-muted-foreground">
+                                Searched {trend.count} times
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            <h4 className="font-medium">{trend.query}</h4>
-                            <p className="text-sm text-muted-foreground">
-                              Searched {trend.count} times
-                            </p>
+                          <div className="flex items-center space-x-1 text-sm text-muted-foreground">
+                            <TrendingUp className="h-4 w-4" />
+                            <span>{trend.count}</span>
                           </div>
                         </div>
-                        <div className="flex items-center space-x-1 text-sm text-muted-foreground">
-                          <TrendingUp className="h-4 w-4" />
-                          <span>{trend.count}</span>
-                        </div>
+                      ))
+                    ) : (
+                      <div className="text-center py-8">
+                        <p className="text-muted-foreground">No search data available yet.</p>
                       </div>
-                    ))}
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -305,26 +367,32 @@ export default function AdminAnalytics() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {analytics.categoryStats.map((category) => (
-                      <div key={category.category} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div>
-                          <h4 className="font-medium capitalize">{category.category}</h4>
-                          <p className="text-sm text-muted-foreground">
-                            {category._count.posts} posts
-                          </p>
-                        </div>
-                        <div className="flex items-center space-x-6 text-sm">
-                          <div className="flex items-center space-x-1">
-                            <Eye className="h-4 w-4" />
-                            <span>{category._sum.views || 0}</span>
+                    {analytics.categoryStats.length > 0 ? (
+                      analytics.categoryStats.map((category) => (
+                        <div key={category.category} className="flex items-center justify-between p-4 border rounded-lg">
+                          <div>
+                            <h4 className="font-medium capitalize">{category.category}</h4>
+                            <p className="text-sm text-muted-foreground">
+                              {category._count.posts} posts
+                            </p>
                           </div>
-                          <div className="flex items-center space-x-1">
-                            <Heart className="h-4 w-4" />
-                            <span>{category._sum.likes || 0}</span>
+                          <div className="flex items-center space-x-6 text-sm">
+                            <div className="flex items-center space-x-1">
+                              <Eye className="h-4 w-4" />
+                              <span>{category._sum.views || 0}</span>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <Heart className="h-4 w-4" />
+                              <span>{category._sum.likes || 0}</span>
+                            </div>
                           </div>
                         </div>
+                      ))
+                    ) : (
+                      <div className="text-center py-8">
+                        <p className="text-muted-foreground">No category data available yet.</p>
                       </div>
-                    ))}
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -344,30 +412,36 @@ export default function AdminAnalytics() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {analytics.dailyStats.map((stat, index) => (
-                      <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div>
-                          <h4 className="font-medium">{formatDate(stat.date)}</h4>
-                          <p className="text-sm text-muted-foreground">
-                            {new Date(stat.date).toLocaleDateString('en-US', { weekday: 'long' })}
-                          </p>
+                    {analytics.dailyStats.length > 0 ? (
+                      analytics.dailyStats.map((stat, index) => (
+                        <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
+                          <div>
+                            <h4 className="font-medium">{formatDate(stat.date)}</h4>
+                            <p className="text-sm text-muted-foreground">
+                              {new Date(stat.date).toLocaleDateString('en-US', { weekday: 'long' })}
+                            </p>
+                          </div>
+                          <div className="flex items-center space-x-6 text-sm">
+                            <div className="flex items-center space-x-1">
+                              <Users className="h-4 w-4" />
+                              <span>{stat.visits}</span>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <Eye className="h-4 w-4" />
+                              <span>{stat.views}</span>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <Heart className="h-4 w-4" />
+                              <span>{stat.likes}</span>
+                            </div>
+                          </div>
                         </div>
-                        <div className="flex items-center space-x-6 text-sm">
-                          <div className="flex items-center space-x-1">
-                            <Users className="h-4 w-4" />
-                            <span>{stat.visits}</span>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <Eye className="h-4 w-4" />
-                            <span>{stat.views}</span>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <Heart className="h-4 w-4" />
-                            <span>{stat.likes}</span>
-                          </div>
-                        </div>
+                      ))
+                    ) : (
+                      <div className="text-center py-8">
+                        <p className="text-muted-foreground">No daily statistics available yet.</p>
                       </div>
-                    ))}
+                    )}
                   </div>
                 </CardContent>
               </Card>

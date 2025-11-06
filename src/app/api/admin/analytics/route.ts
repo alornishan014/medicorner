@@ -58,6 +58,7 @@ export async function GET(request: NextRequest) {
       select: {
         id: true,
         title: true,
+        doctorName: true,
         views: true,
         likes: true,
         _count: {
@@ -74,18 +75,24 @@ export async function GET(request: NextRequest) {
       take: 10
     });
 
-    // Get daily stats
-    const dailyStats = await db.$queryRaw`
-      SELECT 
-        DATE(createdAt) as date,
-        COUNT(*) as visits,
-        SUM(CASE WHEN type = 'view' THEN 1 ELSE 0 END) as views,
-        SUM(CASE WHEN type = 'like' THEN 1 ELSE 0 END) as likes
-      FROM Analytics 
-      WHERE createdAt >= ${startDate}
-      GROUP BY DATE(createdAt)
-      ORDER BY date DESC
-    `;
+    // Get daily stats with safer query
+    let dailyStats = [];
+    try {
+      dailyStats = await db.$queryRaw`
+        SELECT 
+          DATE(createdAt) as date,
+          COUNT(*) as visits,
+          SUM(CASE WHEN type = 'view' THEN 1 ELSE 0 END) as views,
+          SUM(CASE WHEN type = 'like' THEN 1 ELSE 0 END) as likes
+        FROM Analytics 
+        WHERE createdAt >= ${startDate.toISOString()}
+        GROUP BY DATE(createdAt)
+        ORDER BY date DESC
+      `;
+    } catch (error) {
+      console.error('Error fetching daily stats:', error);
+      dailyStats = [];
+    }
 
     // Get category stats
     const categoryStats = await db.post.groupBy({
@@ -95,6 +102,12 @@ export async function GET(request: NextRequest) {
       _sum: { views: true, likes: true }
     });
 
+    // Get totals
+    const totalPosts = await db.post.count({ where: { published: true } });
+    const totalComments = await db.comment.count();
+    const totalViews = await db.post.aggregate({ _sum: { views: true } });
+    const totalLikes = await db.post.aggregate({ _sum: { likes: true } });
+
     return NextResponse.json({
       period,
       visitors: visitors[0]?._count.id || 0,
@@ -102,13 +115,16 @@ export async function GET(request: NextRequest) {
       searchTrends,
       dailyStats,
       categoryStats,
-      totalPosts: await db.post.count({ where: { published: true } }),
-      totalComments: await db.comment.count(),
-      totalViews: await db.post.aggregate({ _sum: { views: true } }),
-      totalLikes: await db.post.aggregate({ _sum: { likes: true } })
+      totalPosts,
+      totalComments,
+      totalViews,
+      totalLikes
     });
   } catch (error) {
     console.error('Get analytics error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ 
+      error: 'Failed to fetch analytics data',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    }, { status: 500 });
   }
 }
